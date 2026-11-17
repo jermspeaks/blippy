@@ -63,6 +63,7 @@ export function jevAgreement(e: {
   jevNote: string | null;
 }): "agree" | "differ" | "unavailable" | null {
   if (!e.jevNote) return null;
-  if (!e.jevNote.startsWith("Jev:")) return "unavailable";
+  // Failed calls, and links routed to a space Jev is not offered (e.g. Videos), cannot be compared.
+  if (!e.jevNote.startsWith("Jev:") || e.jevNote.includes("not compared")) return "unavailable";
   return (e.jevSpaceName ?? null) === (e.spaceName ?? null) ? "agree" : "differ";
 }

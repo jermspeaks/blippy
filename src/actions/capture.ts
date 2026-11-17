@@ -28,8 +28,8 @@ import { hydratePendingRepos } from "@/lib/repo-hydrate";
 import { resolveKindSpaces } from "@/lib/kind-spaces";
 import { hydratePendingBooks, save as saveBookDetails } from "@/lib/book-hydrate";
 import { confirmAiBooks, AI_BOOK_REASON } from "@/lib/book-ai";
-import { pickRoute, matchRule } from "@/lib/routing";
-import { shadowJev } from "@/lib/jev-shadow";
+import { pickRoute, matchRule, aiEligibleSpaces } from "@/lib/routing";
+import { markNotComparable, shadowJev } from "@/lib/jev-shadow";
 import { aiSpaceOptions, aiSpaceId, routingEvent } from "@/lib/route-helpers";
 
 const MAX_LINKS = 50;
@@ -247,6 +247,7 @@ export async function importMarkdown(markdown: string): Promise<ImportResult> {
     aiSpaceOptions(allSpaces),
     { enabled: (await getJevMode()) === "shadow" }
   );
+  const jevSpaceIds = new Set(aiEligibleSpaces(allSpaces).map((s) => s.id));
   const events: ReturnType<typeof routingEvent>[] = [];
   const rows = fresh.map((link, i) => {
     const { og, ai } = enriched[i];
@@ -276,7 +277,7 @@ export async function importMarkdown(markdown: string): Promise<ImportResult> {
         spaceName: (id) => names.get(id) ?? null,
         source: "capture",
         now,
-        jev: jev.get(String(i)),
+        jev: markNotComparable(jev.get(String(i)), route?.spaceId, jevSpaceIds),
       })
     );
     return {

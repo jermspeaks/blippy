@@ -173,7 +173,7 @@ export default async function RoutingPage({
             In the latest {events.length} log rows, Jev was asked about {jevCompared}:{" "}
             <span className="font-medium">{jevCounts.agree} agreed</span>,{" "}
             <span className="font-medium">{jevCounts.differ} differed</span>
-            {jevCounts.unavailable > 0 && `, ${jevCounts.unavailable} unavailable`}.
+            {jevCounts.unavailable > 0 && `, ${jevCounts.unavailable} not comparable (failed, or routed to a space Jev is not offered)`}.
           </p>
         )}
       </section>

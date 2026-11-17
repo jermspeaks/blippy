@@ -21,6 +21,12 @@ Completed work is recorded in [CHANGELOG.md](CHANGELOG.md).
 - **Reading list:** Obsidian-specific highlight export, local image caching.
 - **Feed:** per-day quota; optional per-space feed limits; refine the SRS algorithm (intervals, streak).
 
+## Planned specialized spaces
+
+- **TV Shows:** a specialized space for TV shows only (links to a show's site, IMDb, TMDB and similar), like the book and code spaces. Today it is a general space; its description already says so, so Jev routes accordingly. Streaming apps and TV hardware links do not belong there.
+- **Shopping:** a specialized space. Until then it stays general and may hold odd items (e.g. a book-recommendation thread); that is fine.
+- **Retro Media** stays general: media from a different era (VHS, DVDs, classic TV, movies and games).
+
 ## Ideas not yet scheduled
 
 - Undo / "wrong space?" re-route on a blip.

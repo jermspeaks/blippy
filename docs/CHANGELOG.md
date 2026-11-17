@@ -6,6 +6,7 @@ Completed work, newest first. Planned work lives in [FUTURE.md](FUTURE.md); desi
 
 - Reading list: copy highlights as markdown or download a `.md` file.
 - Routing: Jev shadow mode (TypeSafe decision model) logged next to the AI on `/routing`, with an on/off toggle (migration 0015). Routing itself is unchanged.
+- Routing: every space now has a description (drafted from its saved blips) so Jev can tell overlapping spaces apart; Videos links are marked "not comparable" in the Jev log.
 - Code space: README excerpt under each repo (migration 0014) and a filter / language / sort toolbar.
 
 ## 1.0.0 (2026-11-16)

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { askJev, buildRequest, decide, describeDecision, JevUnavailableError } from "./jev";
-import { shadowJev } from "./jev-shadow";
+import { markNotComparable, shadowJev } from "./jev-shadow";
 import { jevAgreement } from "./route-helpers";
 
 const spaces = [
@@ -84,5 +84,15 @@ describe("jevAgreement", () => {
     expect(jevAgreement({ spaceName: null, jevSpaceName: "A", jevNote: n })).toBe("differ");
     expect(jevAgreement({ spaceName: null, jevSpaceName: null, jevNote: "Jev: no clear space" })).toBe("agree");
     expect(jevAgreement({ spaceName: "A", jevSpaceName: null, jevNote: null })).toBeNull();
+  });
+});
+
+describe("markNotComparable", () => {
+  it("flags links routed to a space Jev was not offered", () => {
+    const jev = { spaceName: null, note: "Jev: no clear space (fit 19%); left in the feed" };
+    const flagged = markNotComparable(jev, "videos", new Set(["a"]));
+    expect(jevAgreement({ spaceName: "Videos", jevSpaceName: null, jevNote: flagged!.note })).toBe("unavailable");
+    expect(markNotComparable(jev, "a", new Set(["a"]))).toBe(jev);
+    expect(markNotComparable(jev, null, new Set(["a"]))).toBe(jev);
   });
 });

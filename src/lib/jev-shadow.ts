@@ -38,3 +38,13 @@ export async function shadowJev(
   );
   return out;
 }
+
+/** A link routed to a space Jev was never offered (e.g. Videos) can't be compared with Jev's answer. */
+export function markNotComparable(
+  jev: JevShadowResult | undefined,
+  routedSpaceId: string | null | undefined,
+  offered: Set<string>
+): JevShadowResult | undefined {
+  if (!jev || !routedSpaceId || offered.has(routedSpaceId)) return jev;
+  return { ...jev, note: `${jev.note}; not compared (routed to a space Jev isn't offered)` };
+}

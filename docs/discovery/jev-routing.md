@@ -67,6 +67,10 @@ Thresholds live in one module with the question wording, and become settings lat
 - Decisions made: shadow first; a link Jev does not match **stays in the feed** (no fallback to the AI's pick) once Jev is switched on.
 - Not covered: re-route (it only logs blips it moves, so there is nothing to compare for the rest).
 
+## Space descriptions
+
+Descriptions are Jev's main input (each becomes the option's criteria). On 2026-11-16 all spaces without one got a description drafted from their saved blips, with explicit boundaries between overlapping spaces (AI Coding Tools vs AI Product Design vs AI Critique; TV Shows is for show pages, Retro Media for media from another era). Keep them current when a space's purpose changes.
+
 ## Open questions
 
 - Default thresholds 0.70 / 0.60 are a starting guess; tune them from the shadow log before switching over.

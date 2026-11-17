@@ -81,6 +81,10 @@ Some saved articles are really "read later". A **reading list**, separate from s
 - **A bug the component test caught:** React re-sets `innerHTML` on a re-render when the `dangerouslySetInnerHTML` object changes identity, which wiped the marks right after they were applied. The object is now memoized.
 - Highlights are deleted with their article (cascade).
 
+## Books under Reading (2026-11-16)
+
+Reading has two tabs: **Articles** (`/reading`) and **Books** (`/reading/books`). The Books tab is a shelf over the books already in the Books space (active blips in a `book` space), with the same statuses as articles (Want to read / Reading / Read / Archived) stored in `book_reading` (migration 0016). Books stay in their space: nothing moves, and editing details or returning to the feed still happens in the space. Decided with the user: keep the space and add the Reading view, rather than moving books out of spaces.
+
 ## Open questions
 
 - Stored text does not expire on a schedule (decided: kept until removed or its blip is deleted).

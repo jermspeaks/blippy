@@ -157,6 +157,17 @@ export const readingHighlights = sqliteTable("reading_highlights", {
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 });
 
+// Reading progress for a book blip (Reading > Books). No row = "unread" (want to read).
+// Deleted with its blip. Same statuses as articles.
+export const bookReading = sqliteTable("book_reading", {
+  blipId: text("blip_id")
+    .primaryKey()
+    .references(() => blips.id, { onDelete: "cascade" }),
+  status: text("status", { enum: readingStatuses }).notNull().default("unread"),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  finishedAt: integer("finished_at", { mode: "timestamp" }),
+});
+
 export const bookDetails = sqliteTable("book_details", {
   blipId: text("blip_id")
     .primaryKey()
@@ -189,6 +200,7 @@ export type Blip = typeof blips.$inferSelect;
 export type NewBlip = typeof blips.$inferInsert;
 export type RoutingEvent = typeof routingEvents.$inferSelect;
 export type RoutingRule = typeof routingRules.$inferSelect;
+export type BookReading = typeof bookReading.$inferSelect;
 export type BookDetails = typeof bookDetails.$inferSelect;
 export type RepoDetails = typeof repoDetails.$inferSelect;
 export type ReadingItem = typeof readingItems.$inferSelect;

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { listReadingItems, readingCounts } from "@/actions/reading";
 import { readingStatuses, type ReadingStatus } from "@/db/schema";
 import { AddReadingLink } from "@/components/add-reading-link";
+import { ReadingNav } from "@/components/reading-nav";
 import { ReadingTable } from "@/components/reading-table";
 import { cn } from "@/lib/utils";
 
@@ -35,6 +36,7 @@ export default async function ReadingPage({
   return (
     <div className="container mx-auto max-w-5xl px-8 py-8">
       <h1 className="mb-4 text-2xl font-semibold">Reading</h1>
+      <ReadingNav current="articles" />
       <div className="mb-6">
         <AddReadingLink />
       </div>

@@ -39,6 +39,8 @@ Completed work is recorded in [CHANGELOG.md](CHANGELOG.md).
 - Expandable side nav showing spaces and their topics.
 - In-app changelog page (in Settings) rendering [CHANGELOG.md](CHANGELOG.md).
 - Different type of captures. Links vs. raw text
+- Groups - break up because they don't actually fit in the recommended group
+- Select items on feed - being able to route multiple blips at once
 
 ## Later phases
 

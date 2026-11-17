@@ -123,6 +123,20 @@ export async function listModels(provider: string) {
 
 /** Feed size limit: how many due blips the feed shows at once. */
 const DEFAULT_FEED_CAP = 50;
+export type JevMode = "off" | "shadow";
+
+/** Jev routing comparison: "shadow" asks Jev for each undecided link and logs its answer only. Default on. */
+export async function getJevMode(): Promise<JevMode> {
+  return (await getSetting("routing.jev")) === "off" ? "off" : "shadow";
+}
+
+export async function saveJevMode(mode: JevMode) {
+  if (mode !== "off" && mode !== "shadow") return { ok: false as const, error: "Invalid mode" };
+  await setSetting("routing.jev", mode);
+  revalidatePath("/routing");
+  return { ok: true as const };
+}
+
 const FEED_CAP_MIN = 5;
 const FEED_CAP_MAX = 200;
 

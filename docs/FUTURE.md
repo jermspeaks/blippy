@@ -11,7 +11,7 @@ Completed work is recorded in [CHANGELOG.md](CHANGELOG.md).
    - *Moves:* scaffolded microtasks (e.g. "talk 2 min", "add link", "choose one") when a blip is in the feed; log completion.
    - *Maturity:* clear flow from captured to cultivating to project / matured or fizzled; UI and feed respect status.
    - Blips should progress, or die out, along paths that depend on what they are (knowledge base, recipe book, project seed), not one FSRS loop.
-3. **Decisions API (TypeSafe Jev) for routing.** Designed and API-probed; awaiting go-ahead on shadow mode and thresholds. See [discovery/jev-routing.md](discovery/jev-routing.md).
+3. **Decisions API (TypeSafe Jev) for routing.** Shadow mode is built (logs Jev next to the AI on `/routing`); next: review disagreements, tune thresholds, then let Jev route. See [discovery/jev-routing.md](discovery/jev-routing.md).
 
 ## Follow-ups to shipped features
 

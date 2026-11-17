@@ -17,6 +17,7 @@ vi.mock("@/lib/og", () => ({
 }));
 vi.mock("@/actions/settings", () => ({
   getAiConfig: vi.fn(async () => ({ provider: "openai", model: "m" })),
+  getJevMode: vi.fn(async () => "off"),
 }));
 vi.mock("@/lib/ai/providers", () => ({
   getApiKey: () => "key",

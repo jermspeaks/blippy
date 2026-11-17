@@ -1,6 +1,6 @@
 # Space routing with TypeSafe (Jev)
 
-- **Status:** Designed, API probed, not built. Awaiting go-ahead on the open questions.
+- **Status:** Shadow mode built (Jev is logged next to the AI, never routes). Switching routing over to Jev is a later step after reviewing the log.
 - **Date started:** 2026-11-16
 - **Related:** [inbox-routing.md](inbox-routing.md), [routing-command-center.md](routing-command-center.md), `src/lib/routing.ts`, `src/lib/ai/organize.ts`, `src/actions/capture.ts`, `src/actions/reroute.ts`, [../FUTURE.md](../FUTURE.md). TypeSafe skill: `typesafe@typesafe-ai` (installed). Docs: https://docs.typesafe.ai/llms.txt
 
@@ -59,9 +59,15 @@ Thresholds live in one module with the question wording, and become settings lat
 3. Review disagreements on real captures, tune thresholds and space descriptions, then switch the default.
 4. Optional: Noul-based book detection; per-space Noul scoring if spaces overlap a lot.
 
+## Built: shadow mode (capture)
+
+- `src/lib/jev.ts`: request builder, `decide` (thresholds `ANY_FIT_MIN` 0.70, `SPACE_MIN` 0.60), `askJev` (plain fetch, key `TYPESAFE_AI_API_KEY`, `JevUnavailableError` on any failure). `src/lib/jev-shadow.ts`: runs it for each undecided link (4 at a time), never throws.
+- Links with a domain rule, or a video, book or repository URL, are not asked (deterministic already).
+- `routing_events.jev_space_name` and `jev_note` (migration 0015). A failed call is logged as "Jev unavailable; not compared", never as "no space". `/routing` shows the note under the reason (✓ agrees, ≠ differs) with a summary count, and a Turn on/off toggle (`app_settings` key `routing.jev`, default on; does nothing without the key).
+- Decisions made: shadow first; a link Jev does not match **stays in the feed** (no fallback to the AI's pick) once Jev is switched on.
+- Not covered: re-route (it only logs blips it moves, so there is nothing to compare for the rest).
+
 ## Open questions
 
-- Shadow mode first (recommended) or switch straight to Jev?
-- Default thresholds 0.70 / 0.60 are a starting guess; they should be tuned on real blips.
-- Should an unmatched link fall back to the LLM's pick, or stay in the feed? (Recommended: stay in the feed, since the point is to trust the calibrated answer.)
+- Default thresholds 0.70 / 0.60 are a starting guess; tune them from the shadow log before switching over.
 - Rate limits are per organization (see the developer console); parallel per-link requests need a small concurrency cap.

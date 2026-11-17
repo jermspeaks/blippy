@@ -20,7 +20,7 @@ import { extractLinks } from "@/lib/markdown-links";
 import { fetchLinkMetadata, type LinkMetadata } from "@/lib/og";
 import { organizeLinks, type OrganizedBlip } from "@/lib/ai/organize";
 import { getApiKey, providerInfo } from "@/lib/ai/providers";
-import { getAiConfig } from "@/actions/settings";
+import { getAiConfig, getJevMode } from "@/actions/settings";
 import { parseVideoUrl } from "@/lib/video";
 import { parseBookUrl } from "@/lib/book";
 import { parseRepoUrl } from "@/lib/repo";
@@ -29,6 +29,7 @@ import { resolveKindSpaces } from "@/lib/kind-spaces";
 import { hydratePendingBooks, save as saveBookDetails } from "@/lib/book-hydrate";
 import { confirmAiBooks, AI_BOOK_REASON } from "@/lib/book-ai";
 import { pickRoute, matchRule } from "@/lib/routing";
+import { shadowJev } from "@/lib/jev-shadow";
 import { aiSpaceOptions, aiSpaceId, routingEvent } from "@/lib/route-helpers";
 
 const MAX_LINKS = 50;
@@ -226,6 +227,26 @@ export async function importMarkdown(markdown: string): Promise<ImportResult> {
     { forceBook: confirmed.size > 0 }
   );
   const names = new Map([...spaceById].map(([id, sp]) => [id, sp.name]));
+  // Shadow mode: ask Jev where each undecided link would go, for the routing log only.
+  const jev = await shadowJev(
+    fresh.flatMap((l, i) =>
+      matchRule(l.url, rules) || parseVideoUrl(l.url) || parseBookUrl(l.url) || parseRepoUrl(l.url)
+        ? []
+        : [
+            {
+              key: String(i),
+              link: {
+                title: enriched[i].ai?.title || enriched[i].og.title,
+                site: enriched[i].og.siteName,
+                description: enriched[i].og.description,
+                note: l.text || null,
+              },
+            },
+          ]
+    ),
+    aiSpaceOptions(allSpaces),
+    { enabled: (await getJevMode()) === "shadow" }
+  );
   const events: ReturnType<typeof routingEvent>[] = [];
   const rows = fresh.map((link, i) => {
     const { og, ai } = enriched[i];
@@ -255,6 +276,7 @@ export async function importMarkdown(markdown: string): Promise<ImportResult> {
         spaceName: (id) => names.get(id) ?? null,
         source: "capture",
         now,
+        jev: jev.get(String(i)),
       })
     );
     return {

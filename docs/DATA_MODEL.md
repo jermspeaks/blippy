@@ -50,6 +50,10 @@ A saved readable copy of an article (migration 0011): `id`, `blip_id` (required,
 
 A highlighted passage in a saved article (migration 0013): `id`, `reading_item_id` (FK -> `reading_items.id`, cascade delete), `exact` (the quoted text), `prefix` and `suffix` (up to 32 characters of context either side; together a text-quote anchor, not a DOM position), `note` (nullable), `color` (`yellow` | `green` | `blue` | `pink`), `created_at`.
 
+### routing_events: Jev columns
+
+`jev_space_name` and `jev_note` (migration 0015, both nullable): in shadow mode, the space TypeSafe's Jev would have chosen (null = leave in the feed) and its explanation. `jev_note` null = Jev was not asked; starting with "Jev unavailable" = the call failed. Never used for routing. See [discovery/jev-routing.md](discovery/jev-routing.md).
+
 ### routing_rules
 
 `id` (PK), `pattern` (unique; normalized `host[/path]`, e.g. `github.com/vercel`), `space_id` (FK → `spaces.id`, NOT NULL), `created_at`. Links whose host (or subdomain) and optional path prefix match go to the space, ahead of every other routing step. Rules are deleted with their space.

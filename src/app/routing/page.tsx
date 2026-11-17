@@ -17,7 +17,9 @@ import {
 import { cn } from "@/lib/utils";
 import { RoutingRules } from "@/components/routing-rules";
 import { BASE_SYSTEM_PROMPT } from "@/lib/ai/prompt";
-import { getAiConfig } from "@/actions/settings";
+import { getAiConfig, getJevMode } from "@/actions/settings";
+import { JevModeToggle } from "@/components/jev-mode-toggle";
+import { jevAgreement } from "@/lib/route-helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -42,13 +44,20 @@ export default async function RoutingPage({
   const { how } = await searchParams;
   const filter = (FILTERS.find((f) => f.key === how)?.key ??
     "all") as RoutingFilter;
-  const [events, totals, rules, spaceRouting, config] = await Promise.all([
+  const [events, totals, rules, spaceRouting, config, jevMode] = await Promise.all([
     listRoutingEvents(filter),
     routingTotals(),
     listRoutingRules(),
     listSpaceRouting(),
     getAiConfig(),
+    getJevMode(),
   ]);
+  const jevCounts = { agree: 0, differ: 0, unavailable: 0 };
+  for (const e of events) {
+    const a = jevAgreement(e);
+    if (a) jevCounts[a]++;
+  }
+  const jevCompared = jevCounts.agree + jevCounts.differ + jevCounts.unavailable;
   const total = totals.rule + totals.group + totals.ai + totals.inbox;
 
   return (
@@ -151,6 +160,24 @@ export default async function RoutingPage({
         )}
       </section>
 
+      <section className="mb-8">
+        <h2 className="mb-2 text-lg font-medium">Jev comparison (shadow mode)</h2>
+        <p className="text-muted-foreground mb-3 text-sm">
+          TypeSafe&apos;s Jev is asked which space each undecided link belongs in. Routing is unchanged;
+          its answer is only logged next to the AI&apos;s so you can compare. A link goes to a space only
+          when Jev is at least 70% sure some space fits and 60% sure of that one; otherwise it stays in the feed.
+        </p>
+        <JevModeToggle mode={jevMode} hasKey={!!process.env.TYPESAFE_AI_API_KEY} />
+        {jevCompared > 0 && (
+          <p className="mt-3 text-sm">
+            In the latest {events.length} log rows, Jev was asked about {jevCompared}:{" "}
+            <span className="font-medium">{jevCounts.agree} agreed</span>,{" "}
+            <span className="font-medium">{jevCounts.differ} differed</span>
+            {jevCounts.unavailable > 0 && `, ${jevCounts.unavailable} unavailable`}.
+          </p>
+        )}
+      </section>
+
       <h2 className="mb-2 text-lg font-medium">Routing log</h2>
       <p className="text-muted-foreground mb-4 text-sm">
         Newest first, latest 200 shown.
@@ -229,6 +256,18 @@ export default async function RoutingPage({
                 </TableCell>
                 <TableCell className="text-muted-foreground max-w-sm">
                   {e.reason}
+                  {e.jevNote && (
+                    <p
+                      className={cn(
+                        "mt-1 text-xs",
+                        jevAgreement(e) === "differ" && "text-amber-600 dark:text-amber-400"
+                      )}
+                    >
+                      {jevAgreement(e) === "agree" && "✓ "}
+                      {jevAgreement(e) === "differ" && "≠ "}
+                      {e.jevNote}
+                    </p>
+                  )}
                 </TableCell>
               </TableRow>
             ))}

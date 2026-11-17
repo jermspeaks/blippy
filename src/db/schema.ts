@@ -69,6 +69,10 @@ export const routingEvents = sqliteTable("routing_events", {
   // null = no route found; the blip stayed in the feed.
   routedBy: text("routed_by", { enum: routedByValues }),
   reason: text("reason").notNull(),
+  // Shadow mode: where Jev would have routed it (null = left in the feed) and its explanation.
+  // jev_note is null when Jev was not asked; it starts with "Jev unavailable" when the call failed.
+  jevSpaceName: text("jev_space_name"),
+  jevNote: text("jev_note"),
   source: text("source", { enum: ["capture", "reprocess", "reroute"] }).notNull(),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 });

@@ -70,7 +70,24 @@ for f in drizzle/*.sql; do npx wrangler d1 execute blippy --remote --file="$f"; 
 npx wrangler d1 migrations apply blippy --remote
 ```
 
-Backfilling data from the local `blippy.db` is a separate, later task.
+## Data backfill (done 2026-11-30)
+
+The schema is applied and the local `blippy.db` was backfilled into D1 with
+`scripts/d1-backfill.ts`:
+
+```bash
+npx tsx scripts/d1-backfill.ts blippy.db .d1-backfill
+# then, in FK-safe order:
+for f in .d1-backfill/spaces.sql .d1-backfill/blip_groups.sql .d1-backfill/app_settings.sql \
+         .d1-backfill/blips.sql .d1-backfill/book_details.sql .d1-backfill/repo_details.sql \
+         .d1-backfill/reading_items.sql .d1-backfill/routing_events.sql; do
+  npx wrangler d1 execute blippy --remote --file="$f" -y
+done
+```
+
+`INSERT OR IGNORE` preserves any rows captured in the cloud before the backfill.
+Result: 324 local blips (+ 3 cloud-captured), 24 spaces, 23 groups, book/repo/reading
+details, and 217 routing events all migrated. The script can be rerun safely (idempotent).
 
 ## Deploy and verify
 

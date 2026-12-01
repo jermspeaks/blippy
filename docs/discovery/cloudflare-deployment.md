@@ -174,5 +174,5 @@ Browser --HTTPS--> Cloudflare Access (email OTP, free)
 - [ ] Set Worker secrets; create Cloudflare Access OTP policy.
 - [x] Deploy to `blippy.05152024.xyz`, attach domain, smoke test end to end (pages, feed, meta, CLI import).
 - [x] Apply schema to D1 (verified: 12 tables present).
-- [ ] (Later) Backfill local data into D1.
+- [x] Backfill local data into D1 (2026-11-30, via `scripts/d1-backfill.ts` — 324 blips, 24 spaces, 23 groups, book/repo/reading details, 217 routing events; INSERT OR IGNORE kept the 3 cloud-captured blips; see DEPLOYMENT.md).
 - [ ] (Later) Re-evaluate `vinext` and/or add Workers Builds.

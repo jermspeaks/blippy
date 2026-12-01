@@ -36,6 +36,7 @@ Completed work is recorded in [CHANGELOG.md](CHANGELOG.md).
 - Weekly digest, stats strip.
 - Browser extension or bookmarklet capture.
 - One-way Obsidian export.
+- **Cloud → local export:** pull the D1 data back into a local `blippy.db` (the reverse of `scripts/d1-backfill.ts`). Until then the cloud DB is the live one and the local file is a frozen 2026-11-30 snapshot; the two are kept separate, and cloud-only captures do not sync back.
 - AI summary of each space.
 - In-app changelog page (in Settings) rendering [CHANGELOG.md](CHANGELOG.md).
 - Different type of captures. Links vs. raw text

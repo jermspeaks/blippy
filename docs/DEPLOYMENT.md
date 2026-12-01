@@ -1,6 +1,6 @@
 # Deploying Blippy to Cloudflare
 
-Status: **ready to deploy, not yet deployed.** The repo has all required config; the remaining steps need your Cloudflare account, D1 database id, and domain name.
+Status: **deployed 2026-12-01** at `https://blippy.05152024.xyz` (version `d6247bbc-10e8-47e0-94fb-bb0700a1a0aa` at last check). This page is the runbook for redeploys and operations.
 
 See [discovery/cloudflare-deployment.md](discovery/cloudflare-deployment.md) for the decisions and cost analysis, and [CLI.md](CLI.md) for importing blips after deployment.
 
@@ -55,7 +55,7 @@ Cloudflare creates the DNS record and certificate. Decide whether the canonical 
 If you gate the site with Cloudflare Access email OTP, Hermes cannot complete that flow. Either:
 
 - add an Access policy exception for `/api/import*` and `/api/meta` (the app-level bearer token still protects them — simplest), or
-- issue Hermes an Access service token and send `CF-Access-Client-Id` / `CF-Access-Client-Secret` headers as well as the bearer token.
+- use an Access service token. In that case the Access **policy for the application must include the service token** (creating a token alone is not enough), and the client must send both `CF-Access-Client-Id` / `CF-Access-Client-Secret` headers plus the app bearer token. The CLI reads these from `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` (see [CLI.md](CLI.md)).
 
 ## Schema bootstrap (deferred by request)
 
@@ -106,6 +106,8 @@ npx wrangler rollback <version-id>
 
 Notes and limitations:
 
+- Article extraction originally crashed on Workers because `jsdom` reads a CSS file at module load. It now uses `linkedom`, and `@/lib/article` is dynamically imported in `reading.ts` so it is not loaded on every route.
+- Warm requests measured ~40–170 ms CPU, above the documented 10 ms Workers Free allowance; requests still succeeded, but expect error 1102 under load. Upgrade to Workers Paid ($5/month) if that happens.
 - `reprocessLinkBlips()` is disabled on D1 for now (it still uses a better-sqlite3 transaction).
 - Markdown intake and MCP for the import API are deferred; structured JSON + CLI are built.
 - `/api/feed` is currently public; decide whether to protect it with the same bearer token.

@@ -1,4 +1,4 @@
-import { JSDOM, VirtualConsole } from "jsdom";
+import { parseHTML } from "linkedom";
 import { Readability } from "@mozilla/readability";
 import sanitizeHtml from "sanitize-html";
 import { fetchPageHtml, parseMetadata } from "@/lib/og";
@@ -75,16 +75,20 @@ export type ArticleResult = { ok: true; article: ParsedArticle } | { ok: false; 
 
 /** Extract the readable article from a page's HTML (Readability, then sanitize). */
 export function parseArticle(html: string, url: string): ArticleResult {
-  // Silence jsdom's CSS/script warnings; scripts are never run (default).
-  const dom = new JSDOM(html, { url, virtualConsole: new VirtualConsole() });
+  // linkedom is pure JS: jsdom reads a CSS file from disk at module load,
+  // which is impossible in Cloudflare Workers. A <base> tag gives Readability
+  // the same relative-URL resolution jsdom's `url` option provided.
+  const base = `<base href="${url}">`;
+  const withBase = /<head[^>]*>/i.test(html)
+    ? html.replace(/<head[^>]*>/i, (tag) => `${tag}${base}`)
+    : `${base}${html}`;
+  const { document } = parseHTML(withBase);
   const meta = parseMetadata(html, url);
   let parsed: ReturnType<Readability["parse"]>;
   try {
-    parsed = new Readability(dom.window.document, { charThreshold: 300 }).parse();
+    parsed = new Readability(document, { charThreshold: 300 }).parse();
   } catch {
     return { ok: false, reason: "Couldn't read this page." };
-  } finally {
-    dom.window.close();
   }
   if (!parsed?.content) {
     return { ok: false, reason: "Couldn't find an article on this page." };

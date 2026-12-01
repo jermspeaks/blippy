@@ -6,7 +6,6 @@ import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { randomUUID } from "crypto";
 import { z } from "zod";
-import { extractArticle } from "@/lib/article";
 import { importMarkdown } from "@/actions/capture";
 
 function revalidateReading(id?: string) {
@@ -25,6 +24,7 @@ const httpUrl = z
 /** Extract the article for this blip's link and save it. Failure is saved as a state (retry from the item). */
 async function saveItemFor(blip: typeof blips.$inferSelect) {
   const url = blip.url!;
+  const { extractArticle } = await import("@/lib/article");
   const result = await extractArticle(url);
   const now = new Date();
   const base = { blipId: blip.id, url, addedAt: now, fetchedAt: now, status: "unread" as const };
@@ -162,6 +162,7 @@ export async function removeFromReadingList(id: string) {
 export async function retryExtraction(id: string) {
   const item = await getReadingItem(id);
   if (!item) return { ok: false as const, error: "Not found" };
+  const { extractArticle } = await import("@/lib/article");
   const result = await extractArticle(item.url);
   if (!result.ok) {
     // A failed refresh keeps an earlier good copy; only a failed item records the new reason.

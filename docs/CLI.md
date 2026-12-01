@@ -29,9 +29,15 @@ The token is never stored in the database or sent to the browser. The same value
 ## Client setup
 
 ```bash
-export BLIPPY_BASE_URL="http://localhost:6900"   # or https://your-domain
+export BLIPPY_BASE_URL="https://blippy.05152024.xyz"   # or http://localhost:6900 locally
 export BLIPPY_TOKEN="a-long-random-string"
+
+# Only if the hostname is behind Cloudflare Access / Zero Trust:
+export CF_ACCESS_CLIENT_ID="<access-service-token-client-id>"
+export CF_ACCESS_CLIENT_SECRET="<access-service-token-client-secret>"
 ```
+
+`BLIPPY_TOKEN` is the app's `IMPORT_API_TOKEN`. The `CF_ACCESS_*` pair is the **Access service token**, a different credential that gets you through the Zero Trust login wall. Set both or neither.
 
 See `.env.example` and `.dev.vars.example` for templates.
 
@@ -109,6 +115,8 @@ Exit code is `0` on success, `1` on request failure or if **any item failed**. P
 ```bash
 curl -X POST "$BLIPPY_BASE_URL/api/import" \
   -H "Authorization: Bearer $BLIPPY_TOKEN" \
+  -H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" \
+  -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET" \
   -H 'Content-Type: application/json' \
   -d '{"items":[{"url":"https://example.com/article","title":"A useful article"}]}'
 ```
@@ -197,6 +205,7 @@ If you use a subagent, give it the same constraints: read env vars, don't print 
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
+| `302` to a `cloudflareaccess.com` login page | Cloudflare Access is gating the hostname | Set both `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`, and make sure the Access policy for the app includes that service token |
 | `401 Unauthorized` | Missing/wrong `IMPORT_API_TOKEN` or `BLIPPY_TOKEN` | Set both to the same value; on Workers, `wrangler secret put IMPORT_API_TOKEN` |
 | `400 Invalid payload` | Bad URL, empty `space`, >100 items, or malformed JSON | Check the `issues` array in the response |
 | `Unknown space "X"` in `failed` | Space name doesn't exist | Call `/api/meta` and use an exact name, or leave `space` out |

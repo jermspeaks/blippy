@@ -1,6 +1,6 @@
 # Deploy Blippy to Cloudflare (Workers + D1)
 
-- **Status:** Prepared (scaffolding built, not yet deployed) — see [DEPLOYMENT.md](../DEPLOYMENT.md)
+- **Status:** Deployed (2026-12-01) — see [DEPLOYMENT.md](../DEPLOYMENT.md)
 - **Date started:** 2026-11-30
 - **Related:** [Agent import API and CLI](agent-import-api.md), [ARCHITECTURE.md](../ARCHITECTURE.md), [DATA_MODEL.md](../DATA_MODEL.md), [OpenNext Cloudflare docs](https://opennext.js.org/cloudflare), [Workers limits](https://developers.cloudflare.com/workers/platform/limits/), [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)
 - **Owner note:** No migration/data backfill is in scope. The local `blippy.db` stays the source of truth until a later session.
@@ -172,6 +172,7 @@ Browser --HTTPS--> Cloudflare Access (email OTP, free)
 - [ ] Measure CPU on feed render and article extraction; decide Free vs Paid.
 - [ ] (Later) Add a Workers AI provider + model setting, with OpenAI/Anthropic kept as paid options.
 - [ ] Set Worker secrets; create Cloudflare Access OTP policy.
-- [ ] Deploy, attach domain, smoke test end to end.
-- [ ] (Later) Apply schema to D1 and backfill local data.
+- [x] Deploy to `blippy.05152024.xyz`, attach domain, smoke test end to end (pages, feed, meta, CLI import).
+- [x] Apply schema to D1 (verified: 12 tables present).
+- [ ] (Later) Backfill local data into D1.
 - [ ] (Later) Re-evaluate `vinext` and/or add Workers Builds.

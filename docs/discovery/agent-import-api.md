@@ -124,7 +124,7 @@ Response (HTTP 200 even with partial failures):
 ## Follow-ups
 
 - [x] Lock the v1 contract: CLI + structured JSON from Hermes.
-- [ ] Decide Access exception vs. service token for agent calls (needed when deploying).
+- [x] Use a Cloudflare Access service token for agent calls (CLI sends `CF-Access-Client-Id` / `CF-Access-Client-Secret` in addition to the app bearer token).
 - [x] Extract `import-service.ts` and put import writes behind `src/db/write.ts`; capture tests stay green.
 - [x] Add Zod import schemas and `api-auth.ts`.
 - [x] Add `/api/import` and `/api/meta` with auth and per-item results.

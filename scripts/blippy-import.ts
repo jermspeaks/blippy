@@ -98,6 +98,18 @@ async function main() {
   if (!token) fail("BLIPPY_TOKEN is required");
   const base = (process.env.BLIPPY_BASE_URL ?? "http://localhost:6900").replace(/\/$/, "");
 
+  // Cloudflare Access service token, if the hostname is behind Zero Trust.
+  // These are Access credentials, distinct from BLIPPY_TOKEN (the app bearer token).
+  const accessId = process.env.CF_ACCESS_CLIENT_ID;
+  const accessSecret = process.env.CF_ACCESS_CLIENT_SECRET;
+  if (Boolean(accessId) !== Boolean(accessSecret)) {
+    fail("Set both CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET, or neither");
+  }
+  const accessHeaders: Record<string, string> =
+    accessId && accessSecret
+      ? { "CF-Access-Client-Id": accessId, "CF-Access-Client-Secret": accessSecret }
+      : {};
+
   let response: Response;
   try {
     response = await fetch(`${base}/api/import`, {
@@ -105,6 +117,7 @@ async function main() {
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
+        ...accessHeaders,
       },
       body: JSON.stringify(body),
     });

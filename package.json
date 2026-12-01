@@ -41,6 +41,7 @@
     "zustand": "^5.1.0"
   },
   "overrides": {
+    "cross-spawn": "7.1.0",
     "esbuild": "0.28.2"
   },
   "devDependencies": {

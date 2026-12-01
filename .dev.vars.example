@@ -1,0 +1,4 @@
+# Copy to .dev.vars for `npm run preview` / `wrangler dev`.
+# `next dev` uses .env / .env.local instead.
+NEXTJS_ENV=development
+IMPORT_API_TOKEN="local-dev-token"

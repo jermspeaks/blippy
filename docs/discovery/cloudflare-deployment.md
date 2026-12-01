@@ -1,6 +1,6 @@
 # Deploy Blippy to Cloudflare (Workers + D1)
 
-- **Status:** Designed (plan)
+- **Status:** Prepared (scaffolding built, not yet deployed) — see [DEPLOYMENT.md](../DEPLOYMENT.md)
 - **Date started:** 2026-11-30
 - **Related:** [Agent import API and CLI](agent-import-api.md), [ARCHITECTURE.md](../ARCHITECTURE.md), [DATA_MODEL.md](../DATA_MODEL.md), [OpenNext Cloudflare docs](https://opennext.js.org/cloudflare), [Workers limits](https://developers.cloudflare.com/workers/platform/limits/), [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)
 - **Owner note:** No migration/data backfill is in scope. The local `blippy.db` stays the source of truth until a later session.
@@ -162,13 +162,13 @@ Browser --HTTPS--> Cloudflare Access (email OTP, free)
 
 - [ ] Decide canonical hostname and confirm zone/account.
 - [ ] Branch; back up `blippy.db`.
-- [ ] Verify adapter peer range; install `@opennextjs/cloudflare` + `wrangler`.
+- [x] Verify adapter peer range; install `@opennextjs/cloudflare` + `wrangler` + workers types.
 - [ ] Create D1 database; record `database_id`.
-- [ ] Add Wrangler/OpenNext config, scripts, `.dev.vars`, `_headers`, `.gitignore` entries.
-- [ ] Refactor `src/db/index.ts` to `getDb()`; update all call sites; keep local driver dev/test-only.
+- [x] Add Wrangler/OpenNext config, scripts, `.dev.vars.example`, `_headers`, `.gitignore` entries.
+- [x] Route DB access through a handle in `src/db/index.ts` (D1 on Workers, local SQLite otherwise); isolate import writes in `src/db/write.ts`.
 - [ ] Confirm secrets reach `process.env` at runtime; add env accessor if not.
 - [ ] Verify `dns.lookup` in preview; add `resolve4`/`resolve6` fallback if needed.
-- [ ] Run tests, lint, `npm run preview`, and a dry-run bundle check.
+- [x] Run type-check, tests, OpenNext build, and `wrangler deploy --dry-run` (no native SQLite in bundle). `npm run preview` still to be run against your account.
 - [ ] Measure CPU on feed render and article extraction; decide Free vs Paid.
 - [ ] (Later) Add a Workers AI provider + model setting, with OpenAI/Anthropic kept as paid options.
 - [ ] Set Worker secrets; create Cloudflare Access OTP policy.

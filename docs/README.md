@@ -3,8 +3,10 @@
 ## Reference
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): tech stack, structure, data flow.
+- [DEPLOYMENT.md](DEPLOYMENT.md): Cloudflare Workers + D1 deploy steps and operations.
 - [DATA_MODEL.md](DATA_MODEL.md): tables and relationships.
 - [Testing.md](Testing.md): unit and E2E testing.
+- [CLI.md](CLI.md): importing blips from the CLI or an agent harness (Claude Code, Codex, OpenCode, others).
 - [CHANGELOG.md](CHANGELOG.md): completed work by version.
 - [FUTURE.md](FUTURE.md): roadmap and ideas.
 

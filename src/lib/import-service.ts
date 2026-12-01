@@ -348,7 +348,7 @@ export async function importMarkdown(
     };
   });
 
-  saveImportRows({ groups: groups.pending, blips: rows, events });
+  await saveImportRows({ groups: groups.pending, blips: rows, events });
   // Books the AI named were already looked up; save that instead of searching again.
   rows.forEach((r, i) => {
     const info = confirmed.get(String(i));
@@ -488,7 +488,7 @@ export async function importItems(
   });
 
   if (rows.length) {
-    saveImportRows({ groups: groups.pending, blips: rows, events });
+    await saveImportRows({ groups: groups.pending, blips: rows, events });
     revalidateImportPaths();
   }
 

@@ -1,6 +1,6 @@
 "use server";
 
-import { db } from "@/db";
+import { db, isD1 } from "@/db";
 import { blips, blipGroups, bookDetails, routingEvents } from "@/db/schema";
 import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -53,6 +53,8 @@ const REPROCESS_CAP = 200;
  * data with fallbacks.
  */
 export async function reprocessLinkBlips(): Promise<ReprocessResult> {
+  // Reprocess still uses a better-sqlite3 transaction; add a D1 batch path before enabling it.
+  if (isD1()) return { ok: false, error: "Reprocess is not available on D1 yet." };
   const warnings: string[] = [];
   // Blips with book details keep them: reprocess would overwrite the title and cover with page data.
   const targets = (

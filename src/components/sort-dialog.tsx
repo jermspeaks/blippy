@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,13 +30,17 @@ export function SortDialog({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
 
   function choose(value: string) {
     setOpen(false);
-    router.push(
-      value === defaultValue ? pathname : `${pathname}?sort=${value}`
-    );
+    // Keep any other params (e.g. a space's topic filter) intact.
+    const params = new URLSearchParams(searchParams.toString());
+    if (value === defaultValue) params.delete("sort");
+    else params.set("sort", value);
+    const query = params.toString();
+    router.push(query ? `${pathname}?${query}` : pathname);
   }
 
   return (

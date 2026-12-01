@@ -22,6 +22,7 @@ import {
   unstoreBlip,
   getSpaceDetail,
   listSpacesWithCounts,
+  listSidebarSpaces,
   routeGroupToSpace,
   createSpaceFromGroup,
 } from "./spaces";
@@ -189,5 +190,25 @@ describe("spaces", () => {
     expect(Math.floor(row!.lastAddedAt!.getTime() / 1000)).toBe(
       Math.floor(now.getTime() / 1000)
     );
+  });
+
+  it("lists spaces with their linked topics for the side nav", async () => {
+    const s = await createSpace({ name: "Nav Space", autoIntake: false });
+    if (!s.ok) throw new Error("create failed");
+    await seedGroup("g-nav-b", "Zebra Topic");
+    await seedGroup("g-nav-a", "Apple Topic");
+    await seedGroup("g-nav-free", "Unlinked Topic");
+    await linkGroupToSpace(s.id, "g-nav-b");
+    await linkGroupToSpace(s.id, "g-nav-a");
+
+    const rows = await listSidebarSpaces();
+    const row = rows.find((x) => x.id === s.id);
+    expect(row?.topics.map((t) => t.label)).toEqual([
+      "Apple Topic",
+      "Zebra Topic",
+    ]);
+    expect(
+      rows.some((x) => x.topics.some((t) => t.label === "Unlinked Topic"))
+    ).toBe(false);
   });
 });

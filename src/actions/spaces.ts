@@ -7,6 +7,7 @@ import { sweepBookBlips } from "@/lib/book-space";
 import { hydratePendingBooks } from "@/lib/book-hydrate";
 import { sweepRepoBlips } from "@/lib/code-space";
 import { hydratePendingRepos } from "@/lib/repo-hydrate";
+import { buildSidebarSpaces } from "@/lib/sidebar-spaces";
 import { and, asc, count, eq, inArray, isNull, max, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { randomUUID } from "crypto";
@@ -70,6 +71,20 @@ async function nameTaken(name: string, exceptId?: string) {
 
 export async function listSpaces() {
   return db.select().from(spaces).orderBy(asc(spaces.name));
+}
+
+/** Spaces and their linked topic groups for the side nav (name-sorted). */
+export async function listSidebarSpaces() {
+  const spaceRows = await db
+    .select({ id: spaces.id, name: spaces.name, kind: spaces.kind })
+    .from(spaces)
+    .orderBy(asc(spaces.name));
+  const groupRows = await db
+    .select({ id: blipGroups.id, label: blipGroups.label, spaceId: blipGroups.spaceId })
+    .from(blipGroups)
+    .where(sql`${blipGroups.spaceId} IS NOT NULL`)
+    .orderBy(asc(blipGroups.label));
+  return buildSidebarSpaces(spaceRows, groupRows);
 }
 
 export async function listSpacesWithCounts() {

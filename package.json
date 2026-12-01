@@ -12,7 +12,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "import": "tsx scripts/blippy-import.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

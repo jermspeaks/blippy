@@ -4,6 +4,7 @@ Completed work, newest first. Planned work lives in [FUTURE.md](FUTURE.md); desi
 
 ## Unreleased
 
+- Side nav: spaces expand to show their linked topics; a topic opens the space filtered to that group, with a "Show all" chip. See [discovery/sidebar-nav.md](discovery/sidebar-nav.md).
 - Reading list: copy highlights as markdown or download a `.md` file.
 - Routing: Jev shadow mode (TypeSafe decision model) logged next to the AI on `/routing`, with an on/off toggle (migration 0015). Routing itself is unchanged.
 - Routing: every space now has a description (drafted from its saved blips) so Jev can tell overlapping spaces apart; Videos links are marked "not comparable" in the Jev log.

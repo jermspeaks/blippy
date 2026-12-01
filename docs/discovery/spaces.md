@@ -30,6 +30,8 @@ Example: an obituary link goes into an "Obituaries" space.
 
 Server actions in `src/actions/spaces.ts` (create/update/delete, link/unlink group, store/unstore, `sweepSpace`). Pages: `/spaces` (list + create), `/spaces/[id]` (settings, linked groups, stored blips). Capture's `makeGroupResolver` decides intake for new/reprocessed blips. Covered by `src/actions/spaces.test.ts` (temp SQLite DB). Schema in [../DATA_MODEL.md](../DATA_MODEL.md).
 
+The side nav mirrors the same links: it lists spaces and expands each one to its linked groups, linking topics to `/spaces/[id]?group=<groupId>`. See [sidebar-nav.md](sidebar-nav.md).
+
 ## Out of scope / later
 
 - Space-specific templates or structured fields (e.g. recipe book).

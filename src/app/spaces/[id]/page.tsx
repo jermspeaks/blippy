@@ -20,14 +20,20 @@ export default async function SpaceDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ sort?: string }>;
+  searchParams: Promise<{ sort?: string; group?: string }>;
 }) {
   const { id } = await params;
-  const sort = parseSpaceSort((await searchParams).sort);
+  const { sort: sortParam, group: groupParam } = await searchParams;
+  const sort = parseSpaceSort(sortParam);
   const detail = await getSpaceDetail(id);
   if (!detail) notFound();
   const { space, linkedGroups, availableGroups } = detail;
-  const blips = sortBlips(detail.blips, sort);
+  // A topic link in the side nav filters the space to that linked group.
+  const activeGroup = linkedGroups.find((g) => g.id === groupParam) ?? null;
+  const sorted = sortBlips(detail.blips, sort);
+  const blips = activeGroup
+    ? sorted.filter((b) => b.groupId === activeGroup.id)
+    : sorted;
   // Book blips that were never looked up (no details row).
   const readingIds = await readingItemIdsByBlip(blips.map((b) => b.id));
   const missingDetails = blips.filter((b) => !b.book).length;
@@ -49,6 +55,17 @@ export default async function SpaceDetailPage({
           <h1 className="mb-1 text-2xl font-semibold">{space.name}</h1>
           {space.description && (
             <p className="text-muted-foreground">{space.description}</p>
+          )}
+          {activeGroup && (
+            <p className="text-muted-foreground mt-2 flex flex-wrap items-center gap-2 text-sm">
+              <span>Topic</span>
+              <span className="text-foreground rounded-full border px-2.5 py-0.5">
+                {activeGroup.label}
+              </span>
+              <Link href={`/spaces/${space.id}`} className="hover:underline">
+                Show all
+              </Link>
+            </p>
           )}
         </div>
         <div className="flex gap-2">
@@ -85,11 +102,13 @@ export default async function SpaceDetailPage({
       </h2>
       {blips.length === 0 ? (
         <p className="text-muted-foreground">
-          {space.kind === "book"
-            ? "No books yet. Save a book link, or use Add book."
-            : space.kind === "code"
-              ? "No repositories yet. Save a GitHub, GitLab, Bitbucket or Codeberg repository link."
-              : "Nothing stored yet. Use Store on a feed card, or link a topic group in Settings."}
+          {activeGroup
+            ? `No blips in this topic yet.`
+            : space.kind === "book"
+              ? "No books yet. Save a book link, or use Add book."
+              : space.kind === "code"
+                ? "No repositories yet. Save a GitHub, GitLab, Bitbucket or Codeberg repository link."
+                : "Nothing stored yet. Use Store on a feed card, or link a topic group in Settings."}
         </p>
       ) : space.kind === "book" ? (
         <div className="columns-2 gap-4 md:columns-3 lg:columns-4 xl:columns-5">

@@ -17,6 +17,7 @@ Completed work is recorded in [CHANGELOG.md](CHANGELOG.md).
 
 - **Routing:** log manual corrections as routing events and show the log in the capture result panel. Support spaces with multiple topics or aliases.
 - **Books:** author check for ISBN-less URLs (e.g. HarperCollins product pages can match the wrong book); genre and price as stretch goals.
+- **Videos:** automatic refresh (set at an interval) or after editing a card if we want to update the video link.
 - **Code space:** scheduled refresh; manual edit of a card.
 - **Reading list:** Obsidian-specific highlight export, local image caching.
 - **Feed:** per-day quota; optional per-space feed limits; refine the SRS algorithm (intervals, streak).
@@ -36,7 +37,6 @@ Completed work is recorded in [CHANGELOG.md](CHANGELOG.md).
 - Browser extension or bookmarklet capture.
 - One-way Obsidian export.
 - AI summary of each space.
-- Expandable side nav showing spaces and their topics.
 - In-app changelog page (in Settings) rendering [CHANGELOG.md](CHANGELOG.md).
 - Different type of captures. Links vs. raw text
 - Groups - break up because they don't actually fit in the recommended group
